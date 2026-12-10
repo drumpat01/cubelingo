@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CubeLingo — Learn to Solve the Rubik's Cube Step by Step</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Top Navigation -->
+    <header class="navbar" id="main-navbar">
+      <div class="nav-left">
+        <button class="brand-btn" id="nav-home" title="Back to Learning Path">
+          <div class="brand-cube-icon" aria-hidden="true">
+            <span class="c1"></span><span class="c2"></span>
+            <span class="c3"></span><span class="c4"></span>
+          </div>
+          <span class="brand-title">CubeLingo</span>
+        </button>
+
+        <nav class="nav-tabs" aria-label="Primary">
+          <button class="nav-tab active" data-view="path">Learn</button>
+          <button class="nav-tab" data-view="sandbox">3D Sandbox</button>
+          <button class="nav-tab" data-view="cheatsheet">Move Guide</button>
+        </nav>
+      </div>
+
+      <div class="nav-stats">
+        <div class="stat-pill streak" title="Learning streak">
+          <span class="stat-icon">🔥</span>
+          <span class="stat-val" id="stat-streak">1</span>
+        </div>
+        <div class="stat-pill xp" title="Total XP earned">
+          <span class="stat-icon">⚡</span>
+          <span class="stat-val" id="stat-xp">0 XP</span>
+        </div>
+        <div class="stat-pill progress-pill" title="Lessons completed">
+          <span class="stat-icon">🏆</span>
+          <span class="stat-val" id="stat-done">0/12</span>
+        </div>
+        <button class="icon-btn" id="sound-toggle" title="Toggle sound effects" aria-label="Toggle sound">🔊</button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: Duolingo-style Winding Learning Path -->
+    <main class="view active" id="view-path">
+      <div class="path-hero">
+        <div class="hero-copy">
+          <span class="hero-badge">BEGINNER FRIENDLY • ZERO PRIOR KNOWLEDGE</span>
+          <h1>Learn <em>why</em> the Rubik's Cube works—one slow step at a time.</h1>
+          <p>No giant walls of formulas. Every 2-minute lesson teaches one simple idea on a live 3D cube you can spin, test, and practice right here.</p>
+          <div class="hero-actions">
+            <button class="btn-3d green" id="hero-continue">Start Lesson 1</button>
+            <button class="btn-3d outline" id="hero-sandbox">Play with 3D Cube</button>
+          </div>
+        </div>
+        <div class="hero-cube-card">
+          <div id="hero-cube-mount" class="mini-cube-mount"></div>
+          <span class="hero-cube-hint">Drag me to rotate!</span>
+        </div>
+      </div>
+
+      <div class="units-container" id="units-container"></div>
+    </main>
+
+    <!-- VIEW 2: Interactive Lesson Runner -->
+    <section class="view lesson-view" id="view-lesson" aria-live="polite">
+      <div class="lesson-topbar">
+        <button class="lesson-close-btn" id="lesson-exit" title="Exit lesson" aria-label="Exit lesson">✕</button>
+        <div class="lesson-progress-track">
+          <div class="lesson-progress-fill" id="lesson-progress-fill"></div>
+        </div>
+        <div class="lesson-step-count" id="lesson-step-count">1 / 5</div>
+      </div>
+
+      <div class="lesson-body">
+        <!-- Left: Interactive 3D Cube Stage -->
+        <div class="lesson-cube-col">
+          <div class="cube-stage-card">
+            <div class="cube-stage-header">
+              <span class="cube-stage-badge" id="lesson-cube-badge">INTERACTIVE 3D CUBE</span>
+              <div class="cube-view-btns">
+                <button class="mini-chip" id="lesson-view-reset" title="Reset camera angle">Reset View</button>
+                <button class="mini-chip" id="lesson-view-bottom" title="Peek underneath">Bottom</button>
+              </div>
+            </div>
+
+            <div class="cube-viewport" id="lesson-cube-mount"></div>
+
+            <div class="cube-stage-footer">
+              <span class="drag-tip">Drag anywhere to rotate • Click stickers during quizzes</span>
+              <div class="demo-speed-wrap hidden" id="lesson-demo-controls">
+                <button class="btn-3d blue small" id="lesson-play-demo">▶ Watch Demo</button>
+                <button class="mini-chip" id="lesson-speed-toggle" title="Toggle animation speed">Speed: Slow</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Move Controls (shown during practice/explain steps that allow moves) -->
+          <div class="move-pad hidden" id="lesson-move-pad">
+            <div class="move-pad-header">
+              <span class="move-pad-title">TURN FACES</span>
+              <div class="move-pad-actions">
+                <button class="mini-chip" id="lesson-hint-btn">💡 Hint</button>
+                <button class="mini-chip" id="lesson-reset-step">↺ Reset Cube</button>
+              </div>
+            </div>
+            <div class="move-buttons-grid" id="lesson-move-buttons"></div>
+          </div>
+        </div>
+
+        <!-- Right: Teaching Card / Prompt / Quiz / Sequence Tracker -->
+        <div class="lesson-content-col">
+          <div class="lesson-unit-tag" id="lesson-unit-tag">UNIT 1 • LESSON 1</div>
+          <h2 class="lesson-step-title" id="lesson-step-title">Loading...</h2>
+
+          <div class="lesson-explanation" id="lesson-explanation"></div>
+
+          <!-- Why Callout -->
+          <div class="why-box hidden" id="lesson-why-box">
+            <div class="why-title">🧠 Why does this work?</div>
+            <div class="why-text" id="lesson-why-text"></div>
+          </div>
+
+          <!-- Guided Move Sequence Strip -->
+          <div class="sequence-box hidden" id="lesson-sequence-box">
+            <div class="sequence-header">
+              <span>TARGET MOVES</span>
+              <span class="sequence-hint-text" id="lesson-sequence-status">Follow the highlighted move</span>
+            </div>
+            <div class="sequence-pills" id="lesson-sequence-pills"></div>
+          </div>
+
+          <!-- Quiz Options -->
+          <div class="quiz-options hidden" id="lesson-quiz-options"></div>
+
+          <!-- Identify Target Prompt -->
+          <div class="identify-box hidden" id="lesson-identify-box">
+            <div class="identify-prompt" id="lesson-identify-prompt"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Feedback / Continue Footer (Duolingo style) -->
+      <div class="lesson-footer" id="lesson-footer">
+        <div class="feedback-area" id="lesson-feedback">
+          <div class="feedback-icon" id="feedback-icon"></div>
+          <div class="feedback-text-wrap">
+            <div class="feedback-title" id="feedback-title"></div>
+            <div class="feedback-detail" id="feedback-detail"></div>
+          </div>
+        </div>
+        <div class="footer-actions">
+          <button class="btn-3d outline hidden" id="lesson-prev-btn">Back</button>
+          <button class="btn-3d green" id="lesson-next-btn">Continue</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: 3D Sandbox -->
+    <section class="view" id="view-sandbox">
+      <div class="sandbox-layout">
+        <div class="sandbox-cube-panel">
+          <div class="cube-stage-header">
+            <span class="cube-stage-badge">FREE PLAY 3D CUBE</span>
+            <div class="cube-view-btns">
+              <button class="mini-chip" id="sb-view-reset">Reset View</button>
+              <button class="mini-chip" id="sb-speed-btn">Speed: Normal</button>
+            </div>
+          </div>
+          <div class="cube-viewport tall" id="sandbox-cube-mount"></div>
+          <div class="sandbox-history">
+            <span class="history-label">MOVES:</span>
+            <div class="history-list" id="sandbox-history-list">Solved! Try a move or scramble.</div>
+          </div>
+        </div>
+
+        <div class="sandbox-controls-panel">
+          <h2>Practice &amp; Experiment</h2>
+          <p class="sandbox-desc">Test any move or run classic triggers in slow motion to watch how individual pieces travel around the cube.</p>
+
+          <div class="sandbox-actions-row">
+            <button class="btn-3d orange" id="sb-scramble">🎲 Scramble</button>
+            <button class="btn-3d green" id="sb-solve">✨ Reset Solved</button>
+            <button class="btn-3d outline" id="sb-undo">↩ Undo</button>
+          </div>
+
+          <div class="control-section">
+            <h3>Face Turns <span class="sub-hint">(Clockwise / Prime ↺)</span></h3>
+            <div class="move-buttons-grid full" id="sandbox-move-buttons"></div>
+          </div>
+
+          <div class="control-section">
+            <h3>Try Famous Triggers</h3>
+            <div class="trigger-list" id="sandbox-triggers">
+              <button class="trigger-card" data-alg="R U R' U'">
+                <div>
+                  <strong>Right Trigger ("Sexy Move")</strong>
+                  <span>R U R' U' — Repeat 6× to return to solved!</span>
+                </div>
+                <span class="play-tag">▶ Run</span>
+              </button>
+              <button class="trigger-card" data-alg="L' U' L U">
+                <div>
+                  <strong>Left Trigger</strong>
+                  <span>L' U' L U — Mirror image for left-hand inserts</span>
+                </div>
+                <span class="play-tag">▶ Run</span>
+              </button>
+              <button class="trigger-card" data-alg="F R U R' U' F'">
+                <div>
+                  <strong>Yellow Cross Flip</strong>
+                  <span>F (R U R' U') F' — Builds the top cross</span>
+                </div>
+                <span class="play-tag">▶ Run</span>
+              </button>
+              <button class="trigger-card" data-alg="R U R' U R U2 R'">
+                <div>
+                  <strong>Sune (Edge Swapper)</strong>
+                  <span>R U R' U R U2 R' — Cycles top edges</span>
+                </div>
+                <span class="play-tag">▶ Run</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: Visual Move Guide / Cheat Sheet -->
+    <section class="view" id="view-cheatsheet">
+      <div class="guide-wrap">
+        <div class="guide-header">
+          <h1>The Complete Beginner's Roadmap</h1>
+          <p>Every formula you need to solve any scrambled 3×3 Rubik's Cube—explained in plain English.</p>
+        </div>
+
+        <div class="guide-grid">
+          <div class="guide-card">
+            <span class="guide-step">NOTATION</span>
+            <h3>Reading Cube Letters</h3>
+            <ul>
+              <li><strong>R</strong> = Right face clockwise (away from you)</li>
+              <li><strong>L</strong> = Left face clockwise (toward you)</li>
+              <li><strong>U</strong> = Up (top) face clockwise</li>
+              <li><strong>F</strong> = Front face clockwise</li>
+              <li><strong>' (Prime)</strong> = Counter-clockwise (backwards!)</li>
+              <li><strong>2</strong> = Half turn (180°, either direction)</li>
+            </ul>
+          </div>
+
+          <div class="guide-card">
+            <span class="guide-step">STEP 1</span>
+            <h3>The White Cross</h3>
+            <p>Make a <strong>Daisy</strong> (4 white edges around the Yellow center). Match each edge's side color to its center, then do <code>F2</code> to drop it down to White.</p>
+          </div>
+
+          <div class="guide-card">
+            <span class="guide-step">STEP 2</span>
+            <h3>White Corners</h3>
+            <p>Park a white corner directly above its matching slot (Front-Right-Top). Repeat the Right Trigger until it drops in facing white-down:</p>
+            <div class="alg-pill">R U R' U'</div>
+          </div>
+
+          <div class="guide-card">
+            <span class="guide-step">STEP 3</span>
+            <h3>Middle Layer Edges</h3>
+            <p>Line up a non-yellow top edge with its center. Turn it <strong>away</strong> from its target slot, then insert:</p>
+            <div class="alg-pill">Right: U R U' R' U' F' U F</div>
+            <div class="alg-pill">Left: U' L' U L U F U' F'</div>
+          </div>
+
+          <div class="guide-card">
+            <span class="guide-step">STEP 4</span>
+            <h3>Yellow Cross</h3>
+            <p>Hold the L-shape in the top-left (9 &amp; 12 o'clock) or the horizontal Line across the middle, then run:</p>
+            <div class="alg-pill">F R U R' U' F'</div>
+          </div>
+
+          <div class="guide-card">
+            <span class="guide-step">STEP 5</span>
+            <h3>Align Top Edges (Sune)</h3>
+            <p>Match 2 adjacent edges (hold them at Back &amp; Right) and run Sune to swap the other two:</p>
+            <div class="alg-pill">R U R' U R U2 R'</div>
+          </div>
+
+          <div class="guide-card">
+            <span class="guide-step">STEP 6</span>
+            <h3>Position Yellow Corners</h3>
+            <p>Hold a correctly-placed corner at Front-Right-Top (even if twisted!) and cycle the other three:</p>
+            <div class="alg-pill">U R U' L' U R' U' L</div>
+          </div>
+
+          <div class="guide-card">
+            <span class="guide-step">STEP 7 • FINALE</span>
+            <h3>Twist Final Corners</h3>
+            <p>Flip the cube upside-down (Yellow on bottom). Repeat <code>R U R' U'</code> until the bottom-right corner has yellow down, then turn <strong>only D</strong> to bring the next unsolved corner in!</p>
+            <div class="alg-pill">R U R' U' (then turn D!)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lesson Complete Celebration Overlay -->
+    <div class="modal-backdrop hidden" id="complete-modal">
+      <div class="complete-card">
+        <div class="complete-trophy">🎉</div>
+        <h2 id="complete-title">Lesson Complete!</h2>
+        <p id="complete-subtitle">You're one step closer to solving the whole cube from memory.</p>
+        <div class="complete-rewards">
+          <div class="reward-box xp">
+            <span class="reward-label">XP EARNED</span>
+            <span class="reward-val" id="complete-xp">+25 XP</span>
+          </div>
+          <div class="reward-box streak">
+            <span class="reward-label">STREAK</span>
+            <span class="reward-val" id="complete-streak">🔥 1</span>
+          </div>
+        </div>
+        <div class="complete-actions">
+          <button class="btn-3d green" id="complete-continue">Continue Path</button>
+          <button class="btn-3d outline" id="complete-replay">Practice Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confetti-canvas"></canvas>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
